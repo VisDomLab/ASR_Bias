@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Am I Audible? Exposing and Mitigating Bias in ASR Models</title>
+  <meta name="description" content="Project page for the paper ‘Am I Audible? Exposing and Mitigating Bias in ASR Models’ — a three-phase, attribute-agnostic framework to expose and mitigate latent bias in speech models." />
+  <meta property="og:title" content="Am I Audible? Exposing and Mitigating Bias in ASR Models" />
+  <meta property="og:type" content="website" />
+  <meta property="og:description" content="Three-phase, attribute-agnostic bias identification and mitigation for speech models (gender, ethnicity, socioeconomic class)." />
+  <style>
+    :root{
+      /* Light minimal theme */
+      --bg:#fafafa;
+      --panel:#ffffff;
+      --soft:#f6f6f6;
+      --text:#222222;
+      --muted:#666666;
+      --brand:#ffd166;
+      --accent:#4c4c4c;
+      --border:#e9e9e9;
+      --card:#ffffff;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif}
+    a{color:var(--accent);text-decoration:none}
+    a:hover{text-decoration:underline}
+    .container{max-width:1100px;margin-inline:auto;padding:24px}
+    header.hero{position:relative;background:#fff;overflow:hidden;border-bottom:1px solid var(--border)}
+    header .container{padding-top:48px;padding-bottom:36px}
+    .pill{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--border);padding:6px 10px;border-radius:999px;background:var(--soft)}
+    .title{font-size:clamp(28px,4.5vw,42px);line-height:1.15;margin:14px 0 10px}
+    .subtitle{color:var(--muted)}
+    .authors{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 0}
+    .author{padding:2px 8px;border:1px solid var(--border);border-radius:999px;background:var(--soft)}
+    .actions{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0}
+    .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;border:1px solid var(--border);background:var(--soft);color:var(--text);text-decoration:none}
+    .btn:hover{filter:brightness(0.96)}
+    .btn.primary{background:var(--brand);color:#000;border-color:#e6b800}
+    .grid{display:grid;grid-template-columns:1fr;gap:18px}
+    @media (min-width: 980px){.grid{grid-template-columns: 24ch 1fr}}
+    nav.sticky{position:sticky;top:16px;align-self:start;border:1px solid var(--border);background:var(--panel);border-radius:16px;padding:14px}
+    nav.sticky h4{margin:6px 0 10px;font-size:13px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+    nav.sticky a{display:block;padding:8px 10px;border-radius:8px;color:var(--muted)}
+    nav.sticky a.active, nav.sticky a:hover{color:var(--text);background:var(--soft)}
+    section.card{border:1px solid var(--border);background:var(--panel);border-radius:16px;padding:18px}
+    section.card h2{margin:4px 0 8px;font-size:22px}
+    .two-col{display:grid;gap:16px}
+    @media(min-width:800px){.two-col{grid-template-columns:1fr 1fr}}
+    .foot-note{color:var(--muted);font-size:14px}
+    pre.code{background:var(--soft);border:1px solid var(--border);padding:14px;border-radius:12px;overflow:auto;color:#333}
+    .badge{display:inline-block;padding:.2rem .5rem;border:1px solid var(--border);border-radius:999px;background:var(--soft);font-size:12px;color:var(--muted)}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:8px;border-bottom:1px solid var(--border)}
+    th{text-align:left;color:var(--muted);font-weight:600}
+    .figure{border:1px dashed var(--border);background:#fff;border-radius:14px;padding:12px}
+    .figure img{width:100%;height:auto;display:block;border-radius:10px}
+    .cap{margin-top:8px;color:var(--muted);font-size:13px}
+    footer{padding:36px 0;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <span class="pill" aria-label="preprint badge">PREPRINT • Submitted to IEEE TASLP (2025)</span>
+      <h1 class="title">Am I Audible? Exposing and Mitigating Bias in ASR Models</h1>
+      <p class="subtitle">A three‑phase, attribute‑agnostic framework that uncovers and suppresses latent representational bias in speech foundation models, improving fairness across gender, ethnicity, and socioeconomic class while maintaining accuracy.</p>
+      <div class="authors" aria-label="authors">
+        <span class="author">Rajeev Ranjan Dwivedi</span>
+        <span class="author">Utkarsh Sharma</span>
+        <span class="author">Anshuman Dangwal</span>
+        <span class="author">Vinod K. Kurmi</span>
+      </div>
+      <div class="actions" role="group" aria-label="primary actions">
+        <a class="btn primary" href="asrbias.pdf" id="pdfLink">📄 Paper PDF</a>
+        <a class="btn" href="https://github.com/VisDomLab/ASRBias/" target="_blank" rel="noopener">💻 Project / Code</a>
+        <button class="btn" id="copyBib">📋 Copy BibTeX</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container grid">
+    <nav class="sticky" aria-label="Section navigation">
+      <h4>On this page</h4>
+      <a href="#abstract">Abstract</a>
+      <a href="#contrib">Key Contributions</a>
+      <a href="#method">Model & Method</a>
+      <a href="#results">Results Snapshot</a>
+      <a href="#bibtex">BibTeX</a>
+      <a href="#faq">Notes</a>
+    </nav>
+
+    <div class="content">
+      <section id="abstract" class="card" aria-labelledby="abstract-h">
+        <h2 id="abstract-h">Abstract</h2>
+        <p>
+          We show that fine‑tuning state‑of‑the‑art speech foundation models on carefully <em>balanced</em> datasets does not guarantee equitable performance across demographic groups. Substantial gaps persist across gender, ethnicity, and socioeconomic classes, indicating that balanced data alone cannot remove representational bias embedded during pre‑training. We introduce a label‑free, end‑to‑end, three‑phase framework that (i) exposes latent disparities via <strong>Disparity Amplification</strong>, (ii) extracts bias‑correlated features with an auxiliary <strong>Group Discriminator</strong>, and (iii) achieves <strong>Predictive Neutralization</strong> by adversarially injecting and cancelling bias signals—reducing disparities while maintaining or improving accuracy on Fair‑speech and FLEURS.
+        </p>
+        <p class="foot-note">Keywords: speech recognition, fairness in AI, ASR, bias mitigation, representation learning, adversarial training.</p>
+      </section>
+
+      <section id="contrib" class="card" aria-labelledby="contrib-h">
+        <h2 id="contrib-h">Key Contributions</h2>
+        <ul>
+          <li><strong>Empirical finding:</strong> Balanced fine‑tuning still yields systematic disparities—bias is representation‑level.</li>
+          <li><strong>Label‑free framework:</strong> Debiasing without demographic annotations; privacy‑friendly and broadly applicable.</li>
+          <li><strong>Three‑phase pipeline:</strong> Bias identification → feature extraction → adversarial neutralization.</li>
+          <li><strong>Theoretical support:</strong> Conditions for disparity exposure, sufficiency of bias features, and neutralization behaviour.</li>
+          <li><strong>Multi‑attribute validation:</strong> Reduces precision–recall deltas across gender, ethnicity, and economic class while preserving utility.</li>
+        </ul>
+      </section>
+
+      <section id="method" class="card" aria-labelledby="method-h">
+        <h2 id="method-h">Model &amp; Method</h2>
+        <div class="two-col">
+          <div>
+            <h3 class="badge">Three phases</h3>
+            <ol>
+              <li><strong>Latent Bias Identification (Disparity Amplification).</strong> A Bias Identification Module (BIM) partitions data into proxy groups that maximise differences in model confidence, balanced by a group‑size regulariser.</li>
+              <li><strong>Bias‑Correlated Feature Integration.</strong> Train a discriminator to predict proxy groups and extract a bias feature vector from its penultimate layer.</li>
+              <li><strong>Predictive Neutralization.</strong> Fuse main task features with bias features and train the classifier to perform the task while ignoring the bias signal via equilibrium cross‑entropy and an adversarial objective.</li>
+            </ol>
+            <p class="foot-note">Backbones: Wav2Vec 2.0 and S2T; datasets: Fair‑speech and FLEURS. Numbers averaged over 3 runs.</p>
+          </div>
+          <figure class="figure" aria-label="pipeline image">
+            <!-- Place the provided image file alongside this HTML and keep the filename below. -->
+            <img src="model.png" alt="Three‑phase debiasing pipeline diagram showing Dataset → BIM and discriminator branches producing unbiased predictions" />
+            <figcaption class="cap">Pipeline overview replacing the schematic text: BIM for proxy groups, discriminator for bias features, and predictive neutralization combining <em>f<sub>m</sub></em> and <em>f<sub>b</sub></em>.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="results" class="card" aria-labelledby="results-h">
+        <h2 id="results-h">Results Snapshot</h2>
+        <div class="two-col">
+          <div>
+            <h3 class="badge">Gender (F/M) — Fair‑speech</h3>
+            <table aria-label="gender results">
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>F ∆(P−R)</th>
+                  <th>M ∆(P−R)</th>
+                  <th>Accuracy</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Wav2Vec 2.0 <span class="badge">Vanilla</span></td>
+                  <td>+0.16</td>
+                  <td>−0.16</td>
+                  <td>0.89</td>
+                </tr>
+                <tr>
+                  <td>Wav2Vec 2.0 <span class="badge">Debiased</span></td>
+                  <td>≈ 0.00</td>
+                  <td>≈ 0.00</td>
+                  <td>0.93</td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="foot-note">Near‑zero precision–recall deltas indicate balanced treatment across groups.</p>
+          </div>
+          <div>
+            <h3 class="badge">Economic Class — Fair‑speech</h3>
+            <table aria-label="economic class results">
+              <thead>
+                <tr>
+                  <th>Class</th>
+                  <th>P</th>
+                  <th>R</th>
+                  <th>∆</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Affluent (Debiased)</td><td>0.16</td><td>0.05</td><td>+0.11</td></tr>
+                <tr><td>Low (Debiased)</td><td>0.67</td><td>0.63</td><td>+0.04</td></tr>
+                <tr><td>Medium (Debiased)</td><td>0.52</td><td>0.63</td><td>−0.11</td></tr>
+              </tbody>
+            </table>
+            <p class="foot-note">Debiasing recovers performance for previously under‑recognised groups and shrinks |∆|.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="bibtex" class="card" aria-labelledby="bibtex-h">
+        <h2 id="bibtex-h">BibTeX</h2>
+        <pre class="code" id="bib">
+@article{Dwivedi2025Audible,
+  title   = {Am I Audible? Exposing and Mitigating Bias in ASR Models},
+  author  = {Dwivedi, Rajeev Ranjan and Sharma, Utkarsh and Dangwal, Anshuman and Kurmi, Vinod K.},
+  journal = {IEEE/ACM Transactions on Audio, Speech, and Language Processing},
+  year    = {2025},
+  note    = {Preprint submitted to IEEE TASLP}
+}
+        </pre>
+        <p class="foot-note">Tip: use the “Copy BibTeX” button in the header.</p>
+      </section>
+
+      <section id="faq" class="card" aria-labelledby="faq-h">
+        <h2 id="faq-h">Notes</h2>
+        <ul>
+        </ul>
+      </section>
+
+      <footer>
+        <div>© 2025 The Authors • Department of Data Science and Engineering, IISER Bhopal</div>
+      </footer>
+    </div>
+  </main>
+
+  <script>
+    // In‑page nav highlighting
+    const links = Array.from(document.querySelectorAll('nav.sticky a'));
+    const ids = links.map(a => document.querySelector(a.getAttribute('href')));
+    const obs = new IntersectionObserver((entries)=>{
+      entries.forEach(entry=>{
+        const idx = ids.indexOf(entry.target);
+        if(idx>-1){
+          if(entry.isIntersecting){ links[idx].classList.add('active'); }
+          else{ links[idx].classList.remove('active'); }
+        }
+      });
+    }, {rootMargin:'-40% 0px -55% 0px'});
+    ids.forEach(el=>el && obs.observe(el));
+
+    // Copy BibTeX
+    const copyBtn = document.getElementById('copyBib');
+    copyBtn?.addEventListener('click', async () => {
+      const txt = document.getElementById('bib').innerText.trim();
+      try { await navigator.clipboard.writeText(txt); copyBtn.textContent = '✅ Copied'; setTimeout(()=>copyBtn.textContent='📋 Copy BibTeX',1500);} catch(e){ copyBtn.textContent='Copy failed'; }
+    });
+
+    // Optional: set your PDF link programmatically
+    const pdfLink = document.getElementById('pdfLink');
+    pdfLink.setAttribute('href', 'paper.pdf');
+  </script>
+</body>
+</html>
+
